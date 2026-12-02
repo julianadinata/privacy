@@ -1,0 +1,47 @@
+name: Contoh suara
+on:
+  push:
+    paths: [".github/workflows/contoh-suara.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts
+      - name: Buat 5 contoh suara
+        shell: python
+        run: |
+          import asyncio, edge_tts, os
+          teks = ("Tahun seribu delapan ratus delapan puluh tiga, sebuah pulau kecil di Selat Sunda meledak. "
+                  "Dan suaranya terdengar hampir lima ribu kilometer jauhnya. "
+                  "Lebih dari tujuh puluh persen pulau itu hilang. Lenyap, ditelan laut.")
+          suara = {
+            "1_Ardi_pria": "id-ID-ArdiNeural",
+            "2_Gadis_wanita": "id-ID-GadisNeural",
+            "3_Andrew_pria": "en-US-AndrewMultilingualNeural",
+            "4_Brian_pria": "en-US-BrianMultilingualNeural",
+            "5_Ava_wanita": "en-US-AvaMultilingualNeural",
+          }
+          os.makedirs("contoh_suara", exist_ok=True)
+          async def main():
+              for nama, v in suara.items():
+                  try:
+                      await edge_tts.Communicate(teks, v, rate="-5%").save(f"contoh_suara/{nama}.mp3")
+                      print("ok", nama)
+                  except Exception as e:
+                      print("gagal", nama, e)
+          asyncio.run(main())
+      - name: Simpan ke repo
+        run: |
+          git config user.name "ardi-bot"
+          git config user.email "ardi-bot@users.noreply.github.com"
+          git pull --rebase
+          git add contoh_suara
+          git commit -m "Contoh 5 suara"
+          git push
