@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "ardi-bot"
           git config user.email "ardi-bot@users.noreply.github.com"
-          git pull --rebase
           git add ardi_*
           git commit -m "Suara Ardi" || echo "tidak ada perubahan"
+          git pull --rebase
           git push
